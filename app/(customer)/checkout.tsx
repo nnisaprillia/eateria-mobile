@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, ActivityIndicator, Alert, KeyboardAvoidingView, Platform } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import * as Location from 'expo-location';
-import MapView, { Marker } from 'react-native-maps';
+import MapPicker from '../../components/MapPicker';
 import { useCart } from '../../lib/hooks/useCart';
 import { useCheckout } from '../../lib/hooks/useCheckout';
 import { useAuthStore } from '../../lib/store/useAuthStore';
@@ -117,23 +117,16 @@ export default function CheckoutScreen() {
           <Text style={[styles.sectionTitle, { marginTop: SIZES.lg, fontSize: 14 }]}>Tandai Titik Lokasi Peta</Text>
           <View style={styles.mapContainer}>
             {locationCoords ? (
-              <MapView
+              <MapPicker
                 style={styles.map}
-                initialRegion={{
-                  latitude: locationCoords.latitude,
-                  longitude: locationCoords.longitude,
-                  latitudeDelta: 0.005,
-                  longitudeDelta: 0.005,
-                }}
+                locationCoords={locationCoords}
                 onRegionChangeComplete={(region) => {
                   setLocationCoords({
                     latitude: region.latitude,
                     longitude: region.longitude,
                   });
                 }}
-              >
-                <Marker coordinate={locationCoords} pinColor="blue" title="Lokasi Pengiriman" />
-              </MapView>
+              />
             ) : (
               <View style={styles.mapPlaceholder}>
                 <ActivityIndicator color={COLORS.primary} />

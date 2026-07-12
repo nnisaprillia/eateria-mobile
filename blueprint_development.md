@@ -292,13 +292,13 @@ constants/
 - [x] Fitur Logout
 
 ### 📌 Fase 7 — Dashboard Admin
-- [ ] Dashboard ringkasan (jumlah order hari ini, pending payment, revenue, dll)
-- [ ] CRUD Menu Makanan (tambah/edit/hapus, upload gambar ke storage)
-- [ ] CRUD Kategori
-- [ ] Kelola Pesanan Masuk: lihat detail, ubah status order (`paid` → `processing` → `on_delivery` → `delivered`)
-- [ ] Konfirmasi pembayaran QRIS manual (tandai `paid`)
-- [ ] Lihat bukti foto pengiriman per order
-- [ ] Kelola pengaturan outlet (`outlet_settings`) — lokasi & gambar QRIS
+- [x] Dashboard ringkasan (jumlah order hari ini, pending payment, revenue, dll)
+- [x] CRUD Menu Makanan (tambah/edit/hapus, upload gambar ke storage)
+- [x] CRUD Kategori
+- [x] Kelola Pesanan Masuk: lihat detail, ubah status order (`paid` → `processing` → `on_delivery` → `delivered`)
+- [x] Konfirmasi pembayaran QRIS manual (tandai `paid`)
+- [x] Lihat bukti foto pengiriman per order
+- [x] Kelola pengaturan outlet (`outlet_settings`) — lokasi & gambar QRIS
 
 ### 📌 Fase 8 — UI/UX Polish & Optimisasi
 - [ ] Terapkan color scheme (warm: orange/red/brown) & typography konsisten di semua screen
