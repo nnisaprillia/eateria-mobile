@@ -246,12 +246,12 @@ constants/
 - [x] Insert seed data kategori & menu untuk testing
 
 ### 📌 Fase 2 — Autentikasi & Role Management
-- [ ] Halaman **Login** (email/password via Supabase Auth)
-- [ ] Halaman **Registrasi** (khusus customer) — termasuk input alamat default
-- [ ] Logic auto-redirect berdasarkan role (admin → dashboard admin, customer → katalog)
-- [ ] Session persistence (auto-login jika token masih valid)
-- [ ] Validasi form (React Hook Form + Zod)
-- [ ] Halaman lupa password (opsional)
+- [x] Halaman **Login** (email/password via Supabase Auth)
+- [x] Halaman **Registrasi** (khusus customer) — termasuk input alamat default
+- [x] Logic auto-redirect berdasarkan role (admin → dashboard admin, customer → katalog)
+- [x] Session persistence (auto-login jika token masih valid)
+- [x] Validasi form (React Hook Form + Zod)
+- [x] Halaman lupa password (opsional)
 
 ### 📌 Fase 3 — Customer: Katalog Makanan & Cart
 - [ ] Tampilkan list kategori
