@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, ActivityIndicator, SafeAreaView, ScrollView } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, ActivityIndicator, SafeAreaView, ScrollView, LayoutAnimation, Platform, UIManager } from 'react-native';
 import { useAuthStore } from '../../lib/store/useAuthStore';
 import { supabase } from '../../lib/supabase';
 import { COLORS, SIZES } from '../../constants/theme';
@@ -12,8 +12,12 @@ import { useRouter } from 'expo-router';
 import { useActiveOrders } from '../../lib/hooks/useOrder';
 import { Ionicons } from '@expo/vector-icons';
 
+if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
+
 export default function CustomerHome() {
-  const { profile, signOut } = useAuthStore();
+  const { profile } = useAuthStore();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedMenuItem, setSelectedMenuItem] = useState<MenuItem | null>(null);
   const router = useRouter();
@@ -28,6 +32,11 @@ export default function CustomerHome() {
     router.push('/(customer)/cart');
   };
 
+  const handleSelectCategory = (catId: string | null) => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setSelectedCategory(catId);
+  };
+
   const renderHeader = () => (
     <View style={styles.header}>
       <View>
@@ -35,10 +44,10 @@ export default function CustomerHome() {
         <Text style={styles.subtitle}>Mau makan apa hari ini?</Text>
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <TouchableOpacity onPress={() => router.push('/(customer)/order-history')} style={{ marginRight: SIZES.md }}>
+        <TouchableOpacity onPress={() => router.push('/(customer)/order-history')} style={{ marginRight: SIZES.md }} accessibilityLabel="Riwayat Pesanan">
           <Ionicons name="receipt-outline" size={24} color={COLORS.primary} />
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => router.push('/(customer)/profile')}>
+        <TouchableOpacity onPress={() => router.push('/(customer)/profile')} accessibilityLabel="Profil">
           <Ionicons name="person-circle-outline" size={28} color={COLORS.primary} />
         </TouchableOpacity>
       </View>
@@ -53,7 +62,7 @@ export default function CustomerHome() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryContainer}>
           <TouchableOpacity 
             style={[styles.categoryChip, !selectedCategory && styles.categoryChipActive]}
-            onPress={() => setSelectedCategory(null)}
+            onPress={() => handleSelectCategory(null)}
           >
             <Text style={[styles.categoryText, !selectedCategory && styles.categoryTextActive]}>Semua</Text>
           </TouchableOpacity>
@@ -61,7 +70,7 @@ export default function CustomerHome() {
             <TouchableOpacity 
               key={cat.id} 
               style={[styles.categoryChip, selectedCategory === cat.id && styles.categoryChipActive]}
-              onPress={() => setSelectedCategory(cat.id)}
+              onPress={() => handleSelectCategory(cat.id)}
             >
               <Text style={[styles.categoryText, selectedCategory === cat.id && styles.categoryTextActive]}>
                 {cat.name}
@@ -84,7 +93,7 @@ export default function CustomerHome() {
     return (
       <TouchableOpacity 
         style={styles.activeOrderBanner}
-        onPress={() => router.push('/(customer)/active-orders')}
+        onPress={() => router.push('/(customer)/order-history')}
       >
         <View style={styles.activeOrderBannerLeft}>
           <Ionicons name="bicycle-outline" size={24} color={COLORS.surface} />
@@ -121,6 +130,9 @@ export default function CustomerHome() {
             contentContainerStyle={styles.listContent}
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={renderEmptyState}
+            initialNumToRender={5}
+            maxToRenderPerBatch={5}
+            windowSize={5}
           />
         )}
       </View>

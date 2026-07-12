@@ -1,8 +1,12 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator, Modal, Image } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator, Modal, Image, LayoutAnimation, Platform, UIManager } from 'react-native';
 import { COLORS, SIZES } from '../../constants/theme';
 import { useAdminOrders, useUpdateOrderStatus, useConfirmPayment } from '../../lib/hooks/useAdmin';
 import { Ionicons } from '@expo/vector-icons';
+
+if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
 
 export default function OrderManagement() {
   const { data: orders, isLoading } = useAdminOrders();
@@ -54,6 +58,7 @@ export default function OrderManagement() {
 
   const handleUpdateStatus = (status: string) => {
     if (selectedOrder) {
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
       updateStatusMutation.mutate({ orderId: selectedOrder.id, status });
       setModalVisible(false);
     }
@@ -61,6 +66,7 @@ export default function OrderManagement() {
 
   const handleConfirmPayment = () => {
     if (selectedOrder) {
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
       confirmPaymentMutation.mutate(selectedOrder.id);
       setModalVisible(false);
     }
@@ -77,6 +83,9 @@ export default function OrderManagement() {
           renderItem={renderItem}
           contentContainerStyle={styles.list}
           ListEmptyComponent={<Text style={styles.emptyText}>Tidak ada pesanan.</Text>}
+          initialNumToRender={10}
+          maxToRenderPerBatch={10}
+          windowSize={10}
         />
       )}
 

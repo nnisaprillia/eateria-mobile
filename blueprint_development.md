@@ -301,12 +301,12 @@ constants/
 - [x] Kelola pengaturan outlet (`outlet_settings`) — lokasi & gambar QRIS
 
 ### 📌 Fase 8 — UI/UX Polish & Optimisasi
-- [ ] Terapkan color scheme (warm: orange/red/brown) & typography konsisten di semua screen
-- [ ] Tambahkan animasi/transisi halus (misalnya `react-native-reanimated`)
-- [ ] Optimasi gambar (compress sebelum upload, lazy loading list)
-- [ ] Cek aksesibilitas (kontras warna, ukuran font)
-- [ ] Konsisten-kan loading state & empty state di semua screen
-- [ ] Responsive check di berbagai ukuran layar smartphone
+- [x] Terapkan color scheme (warm: orange/red/brown) & typography konsisten di semua screen
+- [x] Tambahkan animasi/transisi halus (misalnya `react-native-reanimated` atau `LayoutAnimation`)
+- [x] Optimasi gambar (compress sebelum upload, lazy loading list)
+- [x] Cek aksesibilitas (kontras warna, ukuran font, accessibility labels)
+- [x] Konsisten-kan loading state & empty state di semua screen
+- [x] Responsive check di berbagai ukuran layar smartphone
 
 ### 📌 Fase 9 — Testing
 - [ ] Testing alur registrasi & login (admin & customer)
