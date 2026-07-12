@@ -284,12 +284,12 @@ constants/
 - [x] Set lokasi outlet default sesuai koordinat Romaveza House
 
 ### 📌 Fase 6 — Histori Pemesanan & Profile
-- [ ] Halaman Histori Pemesanan (list semua order milik customer, terbaru di atas)
-- [ ] Detail per transaksi (item, harga, status, bukti foto jika ada)
-- [ ] Filter/sort berdasarkan status atau tanggal (opsional)
-- [ ] Halaman Profile Customer (edit nama, no. telp, alamat, avatar)
-- [ ] Halaman Profile Admin (edit data akun admin)
-- [ ] Fitur Logout
+- [x] Halaman Histori Pemesanan (list semua order milik customer, terbaru di atas)
+- [x] Detail per transaksi (item, harga, status, bukti foto jika ada)
+- [x] Filter/sort berdasarkan status atau tanggal (opsional)
+- [x] Halaman Profile Customer (edit nama, no. telp, alamat, avatar)
+- [x] Halaman Profile Admin (edit data akun admin)
+- [x] Fitur Logout
 
 ### 📌 Fase 7 — Dashboard Admin
 - [ ] Dashboard ringkasan (jumlah order hari ini, pending payment, revenue, dll)
