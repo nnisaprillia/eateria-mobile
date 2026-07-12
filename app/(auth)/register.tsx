@@ -11,6 +11,7 @@ const registerSchema = z.object({
   fullName: z.string().min(3, 'Nama minimal 3 karakter'),
   phone: z.string().min(10, 'Nomor HP tidak valid'),
   email: z.string().email('Format email tidak valid'),
+  address: z.string().min(5, 'Alamat pengiriman wajib diisi'),
   password: z.string().min(6, 'Password minimal 6 karakter'),
 });
 
@@ -26,6 +27,7 @@ export default function RegisterScreen() {
       fullName: '',
       phone: '',
       email: '',
+      address: '',
       password: '',
     }
   });
@@ -39,6 +41,7 @@ export default function RegisterScreen() {
         data: {
           full_name: data.fullName,
           phone: data.phone,
+          address: data.address,
         }
       }
     });
@@ -120,6 +123,25 @@ export default function RegisterScreen() {
               )}
             />
             {errors.email && <Text style={styles.errorText}>{errors.email.message}</Text>}
+          </View>
+
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>Alamat Lengkap (Default)</Text>
+            <Controller
+              control={control}
+              name="address"
+              render={({ field: { onChange, value } }) => (
+                <TextInput
+                  style={[styles.input, errors.address && styles.inputError, { minHeight: 60 }]}
+                  placeholder="Masukkan alamat pengiriman default"
+                  placeholderTextColor={COLORS.textLight}
+                  multiline
+                  value={value}
+                  onChangeText={onChange}
+                />
+              )}
+            />
+            {errors.address && <Text style={styles.errorText}>{errors.address.message}</Text>}
           </View>
 
           <View style={styles.inputGroup}>

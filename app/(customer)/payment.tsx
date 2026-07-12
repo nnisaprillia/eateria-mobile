@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity, ActivityIndicator, Alert, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, Image, TouchableOpacity, ActivityIndicator, Alert, ScrollView, Platform } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useOutletSettings } from '../../lib/hooks/useOutlet';
 import { supabase } from '../../lib/supabase';
@@ -11,26 +11,52 @@ export default function PaymentScreen() {
   const { data: outlet, isLoading: loadingOutlet } = useOutletSettings();
   const [isConfirming, setIsConfirming] = useState(false);
 
-  const handleConfirmPayment = async () => {
-    setIsConfirming(true);
-    // Since payment verification is manual by admin via checking mutation,
-    // we just notify the user that we are waiting for admin to verify.
-    // Optionally we could update a 'payment_proof' or state.
-    
-    Alert.alert(
-      'Menunggu Verifikasi',
-      'Pesanan Anda sedang diproses. Admin akan memverifikasi pembayaran Anda segera.',
-      [
-        { 
-          text: 'OK', 
-          onPress: () => {
-            // In a real app we might redirect to Order History
-            router.replace('/(customer)/home');
-          } 
-        }
-      ]
-    );
-    setIsConfirming(false);
+  const handleConfirmPayment = () => {
+    if (Platform.OS === 'web') {
+      window.alert('Terima kasih! Kami telah mencatat konfirmasi pembayaran Anda. Mohon tunggu admin memverifikasi pesanan ini.');
+      router.replace('/(customer)/home');
+    } else {
+      Alert.alert(
+        'Tunggu Konfirmasi',
+        'Terima kasih! Kami telah mencatat konfirmasi pembayaran Anda. Mohon tunggu admin memverifikasi pesanan ini.',
+        [
+          { 
+            text: 'OK, Kembali ke Beranda', 
+            onPress: () => router.replace('/(customer)/home')
+          }
+        ]
+      );
+    }
+  };
+
+  const handleCancelOrder = async () => {
+    if (Platform.OS === 'web') {
+      const confirmed = window.confirm('Apakah Anda yakin ingin membatalkan pesanan ini? Aksi ini tidak dapat dibatalkan.');
+      if (confirmed) {
+        setIsConfirming(true);
+        await supabase.from('orders').update({ status: 'cancelled' }).eq('id', orderId);
+        await supabase.from('payments').update({ status: 'cancelled' }).eq('order_id', orderId);
+        router.replace('/(customer)/home');
+      }
+    } else {
+      Alert.alert(
+        'Batalkan Pesanan?',
+        'Apakah Anda yakin ingin membatalkan pesanan ini? Aksi ini tidak dapat dibatalkan.',
+        [
+          { text: 'Tidak', style: 'cancel' },
+          { 
+            text: 'Ya, Batalkan', 
+            style: 'destructive',
+            onPress: async () => {
+              setIsConfirming(true);
+              await supabase.from('orders').update({ status: 'cancelled' }).eq('id', orderId);
+              await supabase.from('payments').update({ status: 'cancelled' }).eq('order_id', orderId);
+              router.replace('/(customer)/home');
+            }
+          }
+        ]
+      );
+    }
   };
 
   if (loadingOutlet) {
@@ -43,7 +69,17 @@ export default function PaymentScreen() {
 
   return (
     <View style={styles.container}>
-      <Stack.Screen options={{ title: 'Pembayaran QRIS', headerBackVisible: false }} />
+      <Stack.Screen 
+        options={{ 
+          title: 'Pembayaran QRIS', 
+          gestureEnabled: false,
+          headerLeft: () => (
+            <TouchableOpacity onPress={handleCancelOrder} style={styles.headerBackBtn}>
+              <Text style={styles.headerBackText}>{"\u2190"} Batal</Text>
+            </TouchableOpacity>
+          )
+        }} 
+      />
       <ScrollView contentContainerStyle={styles.scrollContent}>
         
         <View style={styles.instructionCard}>
@@ -83,13 +119,6 @@ export default function PaymentScreen() {
             <Text style={styles.confirmBtnText}>Saya Sudah Bayar</Text>
           )}
         </TouchableOpacity>
-        
-        <TouchableOpacity 
-          style={styles.cancelBtn} 
-          onPress={() => router.replace('/(customer)/home')}
-        >
-          <Text style={styles.cancelBtnText}>Nanti Saja</Text>
-        </TouchableOpacity>
       </View>
     </View>
   );
@@ -99,6 +128,15 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
+  },
+  headerBackBtn: {
+    marginRight: 16,
+    padding: 8,
+  },
+  headerBackText: {
+    color: COLORS.primary,
+    fontSize: 16,
+    fontWeight: '600',
   },
   centerContainer: {
     flex: 1,
@@ -169,20 +207,10 @@ const styles = StyleSheet.create({
     padding: SIZES.md,
     borderRadius: 12,
     alignItems: 'center',
-    marginBottom: SIZES.md,
   },
   confirmBtnText: {
     color: COLORS.surface,
     fontSize: 16,
     fontWeight: 'bold',
-  },
-  cancelBtn: {
-    padding: SIZES.md,
-    alignItems: 'center',
-  },
-  cancelBtnText: {
-    color: COLORS.textLight,
-    fontSize: 16,
-    fontWeight: '600',
   },
 });
