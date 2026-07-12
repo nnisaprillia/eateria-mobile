@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator, Image } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator, Image, Platform } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { useCart, useUpdateCartQuantity, useRemoveFromCart } from '../../lib/hooks/useCart';
 import { COLORS, SIZES } from '../../constants/theme';
@@ -12,6 +12,12 @@ export default function CartScreen() {
 
   const handleIncrement = (id: string, currentQty: number) => {
     updateQuantity({ cartItemId: id, quantity: currentQty + 1 });
+  };
+
+  const blurActiveElement = () => {
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      (document.activeElement as HTMLElement)?.blur();
+    }
   };
 
   const handleDecrement = (id: string, currentQty: number) => {
@@ -27,17 +33,17 @@ export default function CartScreen() {
       style: 'currency',
       currency: 'IDR',
       minimumFractionDigits: 0,
-    }).format(item.menu_items.price * item.quantity);
+    }).format((item.menu_items?.price || 0) * item.quantity);
 
     return (
       <View style={styles.cartItem}>
-        {item.menu_items.image_url ? (
+        {item.menu_items?.image_url ? (
           <Image source={{ uri: item.menu_items.image_url }} style={styles.itemImage} />
         ) : (
           <View style={[styles.itemImage, styles.placeholderImage]} />
         )}
         <View style={styles.itemDetails}>
-          <Text style={styles.itemName} numberOfLines={1}>{item.menu_items.name}</Text>
+          <Text style={styles.itemName} numberOfLines={1}>{item.menu_items?.name || 'Menu Tidak Tersedia'}</Text>
           <Text style={styles.itemPrice}>{formattedPrice}</Text>
         </View>
         <View style={styles.qtyContainer}>
@@ -57,13 +63,16 @@ export default function CartScreen() {
     <View style={styles.emptyContainer}>
       <Text style={styles.emptyTitle}>Keranjang Kosong</Text>
       <Text style={styles.emptySubtitle}>Ayo pilih menu kesukaanmu sekarang!</Text>
-      <TouchableOpacity style={styles.browseBtn} onPress={() => router.back()}>
+      <TouchableOpacity style={styles.browseBtn} onPress={() => {
+        blurActiveElement();
+        router.back();
+      }}>
         <Text style={styles.browseBtnText}>Lihat Menu</Text>
       </TouchableOpacity>
     </View>
   );
 
-  const total = cartItems?.reduce((sum, item) => sum + (item.quantity * item.menu_items.price), 0) || 0;
+  const total = cartItems?.reduce((sum, item) => sum + (item.quantity * (item.menu_items?.price || 0)), 0) || 0;
   const formattedTotal = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(total);
 
   return (
@@ -88,7 +97,10 @@ export default function CartScreen() {
                 <Text style={styles.totalLabel}>Total Pembayaran</Text>
                 <Text style={styles.totalValue}>{formattedTotal}</Text>
               </View>
-              <TouchableOpacity style={styles.checkoutBtn} onPress={() => router.push('/(customer)/checkout')}>
+              <TouchableOpacity style={styles.checkoutBtn} onPress={() => {
+                blurActiveElement();
+                router.push('/(customer)/checkout');
+              }}>
                 <Text style={styles.checkoutBtnText}>Checkout Sekarang</Text>
               </TouchableOpacity>
             </View>

@@ -15,10 +15,14 @@ export default function CheckoutScreen() {
   // Use profile address if available, else empty string
   const [address, setAddress] = useState(profile?.address || '');
 
-  const total = cartItems?.reduce((sum, item) => sum + (item.quantity * item.menu_items.price), 0) || 0;
+  const total = cartItems?.reduce((sum, item) => sum + (item.quantity * (item.menu_items?.price || 0)), 0) || 0;
   const formattedTotal = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(total);
 
   const handleCheckout = async () => {
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      (document.activeElement as HTMLElement)?.blur();
+    }
+
     if (!address.trim()) {
       Alert.alert('Alamat Kosong', 'Harap masukkan alamat pengiriman.');
       return;
@@ -58,11 +62,11 @@ export default function CheckoutScreen() {
           {cartItems.map(item => (
             <View key={item.id} style={styles.orderItem}>
               <View style={styles.orderItemInfo}>
-                <Text style={styles.itemName}>{item.menu_items.name}</Text>
+                <Text style={styles.itemName}>{item.menu_items?.name || 'Menu Tidak Tersedia'}</Text>
                 <Text style={styles.itemQty}>{item.quantity}x</Text>
               </View>
               <Text style={styles.itemPrice}>
-                {new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(item.quantity * item.menu_items.price)}
+                {new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(item.quantity * (item.menu_items?.price || 0))}
               </Text>
             </View>
           ))}
