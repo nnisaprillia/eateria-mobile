@@ -254,24 +254,24 @@ constants/
 - [x] Halaman lupa password (opsional)
 
 ### 📌 Fase 3 — Customer: Katalog Makanan & Cart
-- [ ] Tampilkan list kategori
-- [ ] Tampilkan list menu (card-based, dengan gambar, harga, deskripsi singkat)
-- [ ] Modal/detail menu saat item di-tap
-- [ ] Tombol **Add to Cart** (tanpa redirect, cukup update badge cart)
-- [ ] Tombol **Pesan Langsung** (add to cart + redirect otomatis ke checkout)
-- [ ] Sticky cart button menampilkan jumlah item & total sementara
-- [ ] Halaman Cart — update quantity, hapus item
-- [ ] Empty state untuk cart kosong & menu kosong
-- [ ] Loading state & skeleton saat fetch data
+- [x] Tampilkan list kategori
+- [x] Tampilkan list menu (card-based, dengan gambar, harga, deskripsi singkat)
+- [x] Modal/detail menu saat item di-tap
+- [x] Tombol **Add to Cart** (tanpa redirect, cukup update badge cart)
+- [x] Tombol **Pesan Langsung** (add to cart + redirect otomatis ke checkout)
+- [x] Sticky cart button menampilkan jumlah item & total sementara
+- [x] Halaman Cart — update quantity, hapus item
+- [x] Empty state untuk cart kosong & menu kosong
+- [x] Loading state & skeleton saat fetch data
 
 ### 📌 Fase 4 — Checkout & Payment (QRIS)
-- [ ] Halaman Checkout: detail pesanan per item, harga per-item, harga total
-- [ ] Menampilkan alamat pengiriman default (dari data registrasi, bisa diedit sementara)
-- [ ] Generate kode transaksi unik (`order_code`)
-- [ ] Simpan order + order_items ke Supabase saat checkout dikonfirmasi
-- [ ] Halaman Payment: tampilkan gambar QRIS statis dari `outlet_settings`
-- [ ] Tombol "Saya sudah bayar" → update status payment (menunggu konfirmasi admin) atau upload bukti transfer (opsional)
-- [ ] Status order berubah otomatis: `pending_payment` → `paid` (setelah dikonfirmasi admin)
+- [x] Halaman Checkout: detail pesanan per item, harga per-item, harga total
+- [x] Menampilkan alamat pengiriman default (dari data registrasi, bisa diedit sementara)
+- [x] Generate kode transaksi unik (`order_code`)
+- [x] Simpan order + order_items ke Supabase saat checkout dikonfirmasi
+- [x] Halaman Payment: tampilkan gambar QRIS statis dari `outlet_settings`
+- [x] Tombol "Saya sudah bayar" → update status payment (menunggu konfirmasi admin) atau upload bukti transfer (opsional)
+- [x] Status order berubah otomatis: `pending_payment` → `paid` (setelah dikonfirmasi admin)
 
 ### 📌 Fase 5 — Fitur Kamera & Maps
 - [ ] Integrasi `expo-camera` untuk ambil foto bukti pesanan sampai (wajib sebelum status "delivered")

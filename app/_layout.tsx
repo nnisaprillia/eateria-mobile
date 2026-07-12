@@ -5,6 +5,10 @@ import { supabase } from '../lib/supabase';
 import { View, ActivityIndicator } from 'react-native';
 import { COLORS } from '../constants/theme';
 
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+
+const queryClient = new QueryClient();
+
 export default function RootLayout() {
   const { session, isLoading, setSession, setProfile, setLoading, profile } = useAuthStore();
   const segments = useSegments();
@@ -75,5 +79,9 @@ export default function RootLayout() {
     );
   }
 
-  return <Slot />;
+  return (
+    <QueryClientProvider client={queryClient}>
+      <Slot />
+    </QueryClientProvider>
+  );
 }
