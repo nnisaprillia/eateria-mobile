@@ -9,6 +9,8 @@ import MenuCard from '../../components/MenuCard';
 import StickyCartButton from '../../components/StickyCartButton';
 import MenuDetailModal from '../../components/MenuDetailModal';
 import { useRouter } from 'expo-router';
+import { useActiveOrders } from '../../lib/hooks/useOrder';
+import { Ionicons } from '@expo/vector-icons';
 
 export default function CustomerHome() {
   const { profile, signOut } = useAuthStore();
@@ -19,11 +21,7 @@ export default function CustomerHome() {
   const { data: categories, isLoading: loadingCats } = useCategories();
   const { data: menuItems, isLoading: loadingMenu } = useMenuItems(selectedCategory);
   const { mutateAsync: addToCart } = useAddToCart();
-
-  const handleLogout = async () => {
-    await supabase.auth.signOut();
-    signOut();
-  };
+  const { data: activeOrders } = useActiveOrders();
 
   const handleOrderNow = async (menuItemId: string) => {
     await addToCart({ menuItemId, quantity: 1 });
@@ -36,9 +34,14 @@ export default function CustomerHome() {
         <Text style={styles.greeting}>Halo, {profile?.full_name?.split(' ')[0]} 👋</Text>
         <Text style={styles.subtitle}>Mau makan apa hari ini?</Text>
       </View>
-      <TouchableOpacity onPress={handleLogout}>
-        <Text style={styles.logoutText}>Keluar</Text>
-      </TouchableOpacity>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <TouchableOpacity onPress={() => router.push('/(customer)/order-history')} style={{ marginRight: SIZES.md }}>
+          <Ionicons name="receipt-outline" size={24} color={COLORS.primary} />
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => router.push('/(customer)/profile')}>
+          <Ionicons name="person-circle-outline" size={28} color={COLORS.primary} />
+        </TouchableOpacity>
+      </View>
     </View>
   );
 
@@ -76,9 +79,29 @@ export default function CustomerHome() {
     </View>
   );
 
+  const renderActiveOrderBanner = () => {
+    if (!activeOrders || activeOrders.length === 0) return null;
+    return (
+      <TouchableOpacity 
+        style={styles.activeOrderBanner}
+        onPress={() => router.push('/(customer)/active-orders')}
+      >
+        <View style={styles.activeOrderBannerLeft}>
+          <Ionicons name="bicycle-outline" size={24} color={COLORS.surface} />
+          <View style={styles.activeOrderTextContainer}>
+            <Text style={styles.activeOrderTitle}>{activeOrders.length} Pesanan Aktif</Text>
+            <Text style={styles.activeOrderDesc}>Tekan untuk melihat pesanan Anda</Text>
+          </View>
+        </View>
+        <Ionicons name="chevron-forward" size={20} color={COLORS.surface} />
+      </TouchableOpacity>
+    );
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       {renderHeader()}
+      {renderActiveOrderBanner()}
       <View style={styles.content}>
         {renderCategories()}
         
@@ -186,5 +209,37 @@ const styles = StyleSheet.create({
   emptyText: {
     color: COLORS.textLight,
     fontSize: 16,
+  },
+  activeOrderBanner: {
+    backgroundColor: COLORS.primary,
+    marginHorizontal: SIZES.lg,
+    marginBottom: SIZES.md,
+    borderRadius: 12,
+    padding: SIZES.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  activeOrderBannerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  activeOrderTextContainer: {
+    marginLeft: SIZES.sm,
+  },
+  activeOrderTitle: {
+    color: COLORS.surface,
+    fontWeight: 'bold',
+    fontSize: 16,
+  },
+  activeOrderDesc: {
+    color: COLORS.surface,
+    fontSize: 12,
+    opacity: 0.9,
   }
 });

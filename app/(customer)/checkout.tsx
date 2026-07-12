@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, ActivityIndicator, Alert, KeyboardAvoidingView, Platform } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
+import * as Location from 'expo-location';
+import MapView, { Marker } from 'react-native-maps';
 import { useCart } from '../../lib/hooks/useCart';
 import { useCheckout } from '../../lib/hooks/useCheckout';
 import { useAuthStore } from '../../lib/store/useAuthStore';
@@ -14,6 +16,20 @@ export default function CheckoutScreen() {
 
   // Use profile address if available, else empty string
   const [address, setAddress] = useState(profile?.address || '');
+  const [locationCoords, setLocationCoords] = useState<{ latitude: number, longitude: number } | null>(null);
+
+  useEffect(() => {
+    (async () => {
+      let { status } = await Location.requestForegroundPermissionsAsync();
+      if (status === 'granted') {
+        let location = await Location.getCurrentPositionAsync({});
+        setLocationCoords({
+          latitude: location.coords.latitude,
+          longitude: location.coords.longitude,
+        });
+      }
+    })();
+  }, []);
 
   const total = cartItems?.reduce((sum, item) => sum + (item.quantity * (item.menu_items?.price || 0)), 0) || 0;
   const formattedTotal = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(total);
@@ -28,6 +44,11 @@ export default function CheckoutScreen() {
       return;
     }
     
+    if (!locationCoords) {
+      Alert.alert('Lokasi Kosong', 'Harap tentukan lokasi pengiriman pada peta (Map).');
+      return;
+    }
+    
     if (!cartItems || cartItems.length === 0) return;
 
     try {
@@ -35,6 +56,8 @@ export default function CheckoutScreen() {
         cartItems,
         totalPrice: total,
         deliveryAddress: address,
+        latitude: locationCoords.latitude,
+        longitude: locationCoords.longitude,
       });
       // Redirect to payment screen with orderId
       router.replace({ pathname: '/(customer)/payment', params: { orderId } });
@@ -90,6 +113,37 @@ export default function CheckoutScreen() {
             onChangeText={setAddress}
             textAlignVertical="top"
           />
+          
+          <Text style={[styles.sectionTitle, { marginTop: SIZES.lg, fontSize: 14 }]}>Tandai Titik Lokasi Peta</Text>
+          <View style={styles.mapContainer}>
+            {locationCoords ? (
+              <MapView
+                style={styles.map}
+                initialRegion={{
+                  latitude: locationCoords.latitude,
+                  longitude: locationCoords.longitude,
+                  latitudeDelta: 0.005,
+                  longitudeDelta: 0.005,
+                }}
+                onRegionChangeComplete={(region) => {
+                  setLocationCoords({
+                    latitude: region.latitude,
+                    longitude: region.longitude,
+                  });
+                }}
+              >
+                <Marker coordinate={locationCoords} pinColor="blue" title="Lokasi Pengiriman" />
+              </MapView>
+            ) : (
+              <View style={styles.mapPlaceholder}>
+                <ActivityIndicator color={COLORS.primary} />
+                <Text style={styles.mapPlaceholderText}>Mencari lokasi Anda...</Text>
+              </View>
+            )}
+            <View style={styles.mapInstruction}>
+              <Text style={styles.mapInstructionText}>Geser peta untuk menentukan titik tepat pengiriman.</Text>
+            </View>
+          </View>
         </View>
 
       </ScrollView>
@@ -205,4 +259,39 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
   },
+  mapContainer: {
+    marginTop: SIZES.md,
+    height: 200,
+    borderRadius: 12,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  map: {
+    flex: 1,
+  },
+  mapPlaceholder: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: COLORS.background,
+  },
+  mapPlaceholderText: {
+    marginTop: SIZES.sm,
+    color: COLORS.textLight,
+    fontSize: 12,
+  },
+  mapInstruction: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: 'rgba(255,255,255,0.8)',
+    padding: SIZES.xs,
+    alignItems: 'center',
+  },
+  mapInstructionText: {
+    fontSize: 11,
+    color: COLORS.text,
+  }
 });

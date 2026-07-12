@@ -7,6 +7,8 @@ interface CheckoutParams {
   cartItems: CartItem[];
   totalPrice: number;
   deliveryAddress: string;
+  latitude: number;
+  longitude: number;
 }
 
 export const useCheckout = () => {
@@ -15,7 +17,7 @@ export const useCheckout = () => {
   const userId = session?.user.id;
 
   return useMutation({
-    mutationFn: async ({ cartItems, totalPrice, deliveryAddress }: CheckoutParams) => {
+    mutationFn: async ({ cartItems, totalPrice, deliveryAddress, latitude, longitude }: CheckoutParams) => {
       if (!userId) throw new Error('Not authenticated');
       if (!cartItems.length) throw new Error('Cart is empty');
 
@@ -34,6 +36,8 @@ export const useCheckout = () => {
           status: 'pending_payment',
           total_price: totalPrice,
           delivery_address: deliveryAddress,
+          delivery_latitude: latitude,
+          delivery_longitude: longitude,
         })
         .select('id')
         .single();

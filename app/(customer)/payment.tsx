@@ -14,15 +14,15 @@ export default function PaymentScreen() {
   const handleConfirmPayment = () => {
     if (Platform.OS === 'web') {
       window.alert('Terima kasih! Kami telah mencatat konfirmasi pembayaran Anda. Mohon tunggu admin memverifikasi pesanan ini.');
-      router.replace('/(customer)/home');
+      router.replace({ pathname: '/(customer)/order-tracking', params: { orderId } });
     } else {
       Alert.alert(
         'Tunggu Konfirmasi',
         'Terima kasih! Kami telah mencatat konfirmasi pembayaran Anda. Mohon tunggu admin memverifikasi pesanan ini.',
         [
           { 
-            text: 'OK, Kembali ke Beranda', 
-            onPress: () => router.replace('/(customer)/home')
+            text: 'Lihat Status Pesanan', 
+            onPress: () => router.replace({ pathname: '/(customer)/order-tracking', params: { orderId } })
           }
         ]
       );

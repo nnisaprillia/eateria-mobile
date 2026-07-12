@@ -274,14 +274,14 @@ constants/
 - [x] Status order berubah otomatis: `pending_payment` → `paid` (setelah dikonfirmasi admin)
 
 ### 📌 Fase 5 — Fitur Kamera & Maps
-- [ ] Integrasi `expo-camera` untuk ambil foto bukti pesanan sampai (wajib sebelum status "delivered")
-- [ ] Upload foto ke Supabase Storage bucket `payment-proofs`
-- [ ] Simpan data ke tabel `delivery_proofs`
-- [ ] Integrasi `expo-location` untuk ambil koordinat customer
-- [ ] Integrasi `react-native-maps` menampilkan titik outlet & titik tujuan
-- [ ] Gambar garis rute (polyline) antara outlet → alamat customer (Directions API)
-- [ ] Hitung & tampilkan jarak (km) dan estimasi waktu sampai
-- [ ] Set lokasi outlet default sesuai koordinat Romaveza House
+- [x] Integrasi `expo-camera` untuk ambil foto bukti pesanan sampai (wajib sebelum status "delivered")
+- [x] Upload foto ke Supabase Storage bucket `payment-proofs`
+- [x] Simpan data ke tabel `delivery_proofs`
+- [x] Integrasi `expo-location` untuk ambil koordinat customer
+- [x] Integrasi `react-native-maps` menampilkan titik outlet & titik tujuan
+- [x] Gambar garis rute (polyline) antara outlet → alamat customer (Directions API)
+- [x] Hitung & tampilkan jarak (km) dan estimasi waktu sampai
+- [x] Set lokasi outlet default sesuai koordinat Romaveza House
 
 ### 📌 Fase 6 — Histori Pemesanan & Profile
 - [ ] Halaman Histori Pemesanan (list semua order milik customer, terbaru di atas)
