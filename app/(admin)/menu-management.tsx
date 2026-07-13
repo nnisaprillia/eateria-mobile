@@ -5,7 +5,7 @@ import { useMenuItems } from '../../lib/hooks/useMenu';
 import { supabase } from '../../lib/supabase';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 
 export default function MenuManagement() {
   const { data: menuItems, isLoading, refetch } = useMenuItems();
